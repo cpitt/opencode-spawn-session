@@ -11,7 +11,7 @@ An [OpenCode](https://opencode.ai) plugin that lets agents spawn independent top
 - **Autostart control** -- Sessions start working immediately by default, or can be created with context loaded for the user to kick off later
 - **Context injection** -- Pass background context (project state, decisions, relevant info) into the new session
 - **Agent selection** -- Choose which agent handles the spawned session (defaults to `plan`)
-- **State tracking** -- Spawned session metadata is persisted locally for traceability
+
 
 ## Install
 
@@ -30,7 +30,6 @@ OpenCode handles installation automatically.
 
 1. **Creates a new session** with the given title and your current working directory.
 2. **Sends the task** as the initial prompt (with optional context prepended). If autostart is enabled, the session begins working immediately.
-3. **Tracks metadata** locally at `~/.local/share/opencode/spawn-session-state.json` (respects `$XDG_DATA_HOME`).
 
 ## Usage examples
 

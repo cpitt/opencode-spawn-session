@@ -1,13 +1,8 @@
-import { afterAll, beforeAll, describe, expect, it } from "bun:test";
-import { mkdtempSync, rmSync } from "node:fs";
-import * as os from "node:os";
-import * as path from "node:path";
+import { beforeAll, describe, expect, it } from "bun:test";
 
 type PluginModule = typeof import("./index.js");
 
 let pluginModule: PluginModule;
-let dataHomeDir: string;
-let originalDataHome: string | undefined;
 
 async function waitFor(
   fn: () => void,
@@ -76,19 +71,7 @@ function createPluginInput(client: unknown) {
 }
 
 beforeAll(async () => {
-  originalDataHome = process.env.XDG_DATA_HOME;
-  dataHomeDir = mkdtempSync(path.join(os.tmpdir(), "spawn-session-test-"));
-  process.env.XDG_DATA_HOME = dataHomeDir;
   pluginModule = await import("./index.js");
-});
-
-afterAll(() => {
-  if (originalDataHome === undefined) {
-    delete process.env.XDG_DATA_HOME;
-  } else {
-    process.env.XDG_DATA_HOME = originalDataHome;
-  }
-  rmSync(dataHomeDir, { recursive: true, force: true });
 });
 
 describe("SpawnSessionPlugin exports", () => {

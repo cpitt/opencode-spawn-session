@@ -1,48 +1,7 @@
-import * as fs from "node:fs/promises";
-import * as os from "node:os";
-import * as path from "node:path";
 import { type Plugin, tool } from "@opencode-ai/plugin";
 import { buildPromptText, generateTitle } from "./utils.js";
 
-const DATA_HOME =
-  process.env.XDG_DATA_HOME || path.join(os.homedir(), ".local", "share");
-const STATE_DIR = path.join(DATA_HOME, "opencode");
-const STATE_FILE = path.join(STATE_DIR, "spawn-session-state.json");
-
 type LogLevel = "debug" | "info" | "warn" | "error";
-
-interface SpawnedSession {
-  id: string;
-  title: string;
-  agent: string;
-  spawnedAt: string;
-  parentSessionID: string;
-  autostarted: boolean;
-}
-
-interface StateFile {
-  sessions: SpawnedSession[];
-}
-
-async function loadState(): Promise<StateFile> {
-  try {
-    const raw = await fs.readFile(STATE_FILE, "utf8");
-    return JSON.parse(raw) as StateFile;
-  } catch {
-    return { sessions: [] };
-  }
-}
-
-async function saveSession(entry: SpawnedSession): Promise<void> {
-  try {
-    await fs.mkdir(STATE_DIR, { recursive: true });
-    const state = await loadState();
-    state.sessions.push(entry);
-    await fs.writeFile(STATE_FILE, JSON.stringify(state, null, 2), "utf8");
-  } catch {
-    // Best-effort, don't throw
-  }
-}
 
 export const SpawnSessionPlugin: Plugin = async ({ client }) => {
   const log = (level: LogLevel, message: string) =>
@@ -129,15 +88,6 @@ Set autostart to false to load context without starting work, letting the user k
                 `Prompt failed for session ${sessionId}: ${err.message}`,
               );
             });
-
-          await saveSession({
-            id: sessionId,
-            title,
-            agent,
-            spawnedAt: new Date().toISOString(),
-            parentSessionID: ctx.sessionID,
-            autostarted: autostart,
-          });
 
           const status = autostart
             ? "started and working"
