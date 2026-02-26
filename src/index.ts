@@ -2,6 +2,7 @@ import * as fs from "node:fs/promises";
 import * as os from "node:os";
 import * as path from "node:path";
 import { type Plugin, tool } from "@opencode-ai/plugin";
+import { buildPromptText, generateTitle } from "./utils.js";
 
 const DATA_HOME =
   process.env.XDG_DATA_HOME || path.join(os.homedir(), ".local", "share");
@@ -41,19 +42,6 @@ async function saveSession(entry: SpawnedSession): Promise<void> {
   } catch {
     // Best-effort, don't throw
   }
-}
-
-function buildPromptText(task: string, context?: string): string {
-  if (context) {
-    return `<context>\n${context}\n</context>\n\n${task}`;
-  }
-  return task;
-}
-
-function generateTitle(task: string): string {
-  const firstLine = task.split("\n")[0] || task;
-  if (firstLine.length <= 60) return firstLine;
-  return `${firstLine.slice(0, 57)}...`;
 }
 
 export const SpawnSessionPlugin: Plugin = async ({ client }) => {
